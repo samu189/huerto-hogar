@@ -11,10 +11,12 @@
     "test:ci": "karma start karma.conf.cjs --single-run --browsers ChromeHeadlessCI"
   },
   "dependencies": {
+    "axios": "^1.7.9",
     "bootstrap": "5.3.3",
     "bootstrap-icons": "1.11.3",
     "react": "18.3.1",
-    "react-dom": "18.3.1"
+    "react-dom": "18.3.1",
+    "react-router": "^7.1.1"
   },
   "devDependencies": {
     "@babel/core": "7.26.0",

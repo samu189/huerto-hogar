@@ -37,8 +37,10 @@ module.exports = function (config) {
                   '@babel/preset-env',
                   ['@babel/preset-react', { runtime: 'automatic' }]
                 ],
+                // Se mide la cobertura de TODO el código de src/ (todos los componentes, hooks, servicios y utilidades).
+                // Solo se excluyen las pruebas y main.jsx, que únicamente monta <App /> en el div#root del navegador.
                 plugins: [
-                  ['istanbul', { include: ['src/**/*.js', 'src/**/*.jsx'], exclude: ['src/tests/**'] }]
+                  ['istanbul', { include: ['src/**/*.js', 'src/**/*.jsx'], exclude: ['src/tests/**', 'src/main.jsx'] }]
                 ]
               }
             }
@@ -57,7 +59,7 @@ module.exports = function (config) {
     ],
 
     client: {
-      jasmine: { random: false }, // las pruebas corren en orden (TEST 1 al 10)
+      jasmine: { random: false }, // las pruebas corren en orden (archivos 01 a 07)
       clearContext: false         // deja visible el resultado en la ventana de Chrome
     },
 
@@ -74,7 +76,8 @@ module.exports = function (config) {
       reporters: [
         { type: 'html', subdir: 'html' },
         { type: 'text-summary' },
-        { type: 'text' }
+        { type: 'text' },
+        { type: 'json-summary', subdir: '.' } // coverage/coverage-summary.json: datos usados en el informe de cobertura
       ]
     },
 
