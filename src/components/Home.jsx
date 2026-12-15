@@ -1,4 +1,6 @@
 import React from 'react';
+import { Link } from 'react-router';
+import TarjetaProducto from './TarjetaProducto';
 
 // Imágenes de Unsplash (uso libre). El banner lleva una capa oscura para que el texto blanco se lea bien.
 const IMAGEN_BANNER = 'https://images.unsplash.com/photo-1466692476868-aef1dfb1e735?auto=format&fit=crop&w=1600&q=80';
@@ -10,11 +12,12 @@ const CATEGORIAS_HOME = [
   { nombre: 'Fertilizantes', imagen: 'https://images.unsplash.com/photo-1622383563227-04401ab4e5ea?auto=format&fit=crop&w=400&q=80' }
 ];
 
-export default function Home({ setVistaActual, productos, agregarAlCarrito }) {
+export default function Home({ productos, agregarAlCarrito }) {
   return (
     <div className="container py-4">
-      <div
+      <section
         className="p-5 mb-4 rounded-3 shadow-sm text-center text-white d-flex flex-column justify-content-center"
+        aria-label="Presentación de la tienda"
         style={{
           minHeight: '300px',
           backgroundImage: `linear-gradient(rgba(0, 0, 0, 0.45), rgba(0, 0, 0, 0.45)), url(${IMAGEN_BANNER})`,
@@ -22,45 +25,35 @@ export default function Home({ setVistaActual, productos, agregarAlCarrito }) {
           backgroundPosition: 'center'
         }}
       >
-        <h1 className="display-4 fw-bold">Nuevos Lanzamientos</h1>
+        <h1 className="display-5 fw-bold">Nuevos Lanzamientos</h1>
         <p className="fs-5">Encuentra todo para tu huerto urbano con la mejor calidad y asesoría.</p>
-        <div>
-          <button className="btn btn-success btn-lg" onClick={() => setVistaActual('productos')}>Ver Catálogo Completo</button>
+        <div><Link className="btn btn-success btn-lg" to="/productos">Ver Catálogo Completo</Link></div>
+      </section>
+
+      <section className="mb-5">
+        <h2 className="h3 mb-3 fw-bold">Categorías</h2>
+        <div className="row row-cols-2 row-cols-md-4 g-3 text-center">
+          {CATEGORIAS_HOME.map((cat) => (
+            <div key={cat.nombre} className="col">
+              <Link to="/categorias" className="card h-100 shadow-sm text-decoration-none">
+                <img src={cat.imagen} className="card-img-top" alt={cat.nombre} style={{ height: '150px', objectFit: 'cover' }} />
+                <div className="card-footer bg-white border-0">
+                  <span className="h5 card-title text-success mb-0">{cat.nombre}</span>
+                </div>
+              </Link>
+            </div>
+          ))}
         </div>
-      </div>
+      </section>
 
-      <h3 className="mb-3 fw-bold">Categorías</h3>
-      <div className="row row-cols-1 row-cols-md-4 g-3 mb-5 text-center">
-        {CATEGORIAS_HOME.map((cat) => (
-          <div key={cat.nombre} className="col">
-            <div className="card h-100 shadow-sm" role="button" onClick={() => setVistaActual('categorias')}>
-              <img src={cat.imagen} className="card-img-top" alt={cat.nombre} style={{ height: '150px', objectFit: 'cover' }} />
-              <div className="card-footer bg-white border-0">
-                <h5 className="card-title text-success mb-0">{cat.nombre}</h5>
-              </div>
-            </div>
-          </div>
-        ))}
-      </div>
-
-      <h3 className="mb-3 fw-bold">Productos Destacados</h3>
-      <div className="row row-cols-1 row-cols-md-3 g-4">
-        {productos.slice(0, 3).map((prod) => (
-          <div key={prod.id} className="col">
-            <div className="card h-100 shadow-sm">
-              <img src={prod.imagen} className="card-img-top" alt={prod.nombre} style={{ height: '200px', objectFit: 'cover' }} />
-              <div className="card-body">
-                <span className="badge bg-secondary mb-2">{prod.categoria}</span>
-                <h5 className="card-title">{prod.nombre}</h5>
-                <p className="card-text text-muted fs-5 fw-bold">${prod.precio.toLocaleString('es-CL')}</p>
-                <button className="btn btn-outline-success w-100" onClick={() => agregarAlCarrito(prod)}>
-                  🛒 Añadir al Carrito
-                </button>
-              </div>
-            </div>
-          </div>
-        ))}
-      </div>
+      <section>
+        <h2 className="h3 mb-3 fw-bold">Productos Destacados</h2>
+        <div className="row row-cols-1 row-cols-sm-2 row-cols-md-3 g-4" id="destacados">
+          {productos.slice(0, 3).map((prod) => (
+            <div key={prod.id} className="col"><TarjetaProducto producto={prod} agregarAlCarrito={agregarAlCarrito} /></div>
+          ))}
+        </div>
+      </section>
     </div>
   );
 }

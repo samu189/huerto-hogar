@@ -1,63 +1,54 @@
-import React, { useState } from 'react';
+import React from 'react';
+import { useSearchParams } from 'react-router';
+import TarjetaProducto from './TarjetaProducto';
 
-export default function Productos({ productos, agregarAlCarrito, setProductoSeleccionado, setVistaActual, categorias }) {
-  // Las opciones del filtro salen de las categorías del backend (o de los productos, si no se entregan).
+// Catálogo con búsqueda y filtro. Los filtros se guardan en la URL (?q=...&categoria=...):
+// al recargar o volver con el botón Atrás se mantienen.
+export default function Productos({ productos, agregarAlCarrito, categorias }) {
+  const [parametros, setParametros] = useSearchParams();
+  const busqueda = parametros.get('q') || '';
+  const catFiltro = parametros.get('categoria') || 'Todas';
   const opciones = categorias && categorias.length > 0
-    ? categorias.map(c => c.nombre || c)
-    : [...new Set(productos.map(p => p.categoria))];
-  const [busqueda, setBusqueda] = useState('');
-  const [catFiltro, setCatFiltro] = useState('Todas');
+    ? categorias.map((c) => c.nombre || c)
+    : [...new Set(productos.map((p) => p.categoria))];
 
-  const productosFiltrados = productos.filter(p => {
+  const actualizar = (clave, valor, vacio) => {
+    const nuevos = new URLSearchParams(parametros);
+    if (valor === vacio) nuevos.delete(clave); else nuevos.set(clave, valor);
+    setParametros(nuevos, { replace: true });
+  };
+
+  const productosFiltrados = productos.filter((p) => {
     const coincideNombre = p.nombre.toLowerCase().includes(busqueda.toLowerCase());
     const coincideCat = catFiltro === 'Todas' || p.categoria === catFiltro;
     return coincideNombre && coincideCat;
   });
 
   return (
-    <div className="container py-4">
-      <h2 className="fw-bold text-success mb-4">Catálogo de Productos</h2>
+    <section className="container py-4">
+      <h1 className="h2 fw-bold text-success mb-4">Catálogo de Productos</h1>
 
-      <div className="row g-3 mb-4">
+      <form className="row g-3 mb-4" role="search" onSubmit={(e) => e.preventDefault()}>
         <div className="col-md-6">
-          <input 
-            type="text" 
-            className="form-control" 
-            placeholder="Buscar producto por nombre..." 
-            value={busqueda} 
-            onChange={(e) => setBusqueda(e.target.value)} 
-          />
+          <label className="form-label" htmlFor="buscarProducto">Buscar</label>
+          <input type="search" id="buscarProducto" className="form-control" placeholder="Nombre del producto..."
+            autoComplete="off" value={busqueda} onChange={(e) => actualizar('q', e.target.value, '')} />
         </div>
         <div className="col-md-6">
-          <select className="form-select" value={catFiltro} onChange={(e) => setCatFiltro(e.target.value)}>
+          <label className="form-label" htmlFor="filtroCategoria">Categoría</label>
+          <select id="filtroCategoria" className="form-select" value={catFiltro} onChange={(e) => actualizar('categoria', e.target.value, 'Todas')}>
             <option value="Todas">Todas las categorías</option>
-            {opciones.map(nombre => <option key={nombre} value={nombre}>{nombre}</option>)}
+            {opciones.map((nombre) => <option key={nombre} value={nombre}>{nombre}</option>)}
           </select>
         </div>
-      </div>
+      </form>
 
-      <div className="row row-cols-1 row-cols-md-3 g-4" id="lista-productos">
+      {productosFiltrados.length === 0 && <p className="text-muted" id="sinResultados">No hay productos que coincidan con la búsqueda.</p>}
+      <div className="row row-cols-1 row-cols-sm-2 row-cols-md-3 g-4" id="lista-productos">
         {productosFiltrados.map((prod) => (
-          <div key={prod.id} className="col">
-            <div className="card h-100 shadow-sm">
-              <img src={prod.imagen} className="card-img-top" alt={prod.nombre} style={{ height: '220px', objectFit: 'cover' }} />
-              <div className="card-body">
-                <span className="badge bg-secondary mb-2">{prod.categoria}</span>
-                <h5 className="card-title">{prod.nombre}</h5>
-                <p className="card-text text-truncate">{prod.descripcion}</p>
-                <div className="d-flex justify-content-between align-items-center mb-3">
-                  <span className="fs-5 fw-bold text-success">${prod.precio.toLocaleString('es-CL')}</span>
-                  <small className={`badge ${prod.stock < 5 ? 'bg-danger' : 'bg-success'}`}>Stock: {prod.stock}</small>
-                </div>
-                <div className="d-flex gap-2">
-                  <button className="btn btn-outline-primary btn-sm flex-grow-1" onClick={() => { setProductoSeleccionado(prod); setVistaActual('detalle'); }}>Ver Detalle</button>
-                  <button className="btn btn-success btn-sm flex-grow-1" onClick={() => agregarAlCarrito(prod)}>Añadir</button>
-                </div>
-              </div>
-            </div>
-          </div>
+          <div key={prod.id} className="col"><TarjetaProducto producto={prod} agregarAlCarrito={agregarAlCarrito} alto={220} /></div>
         ))}
       </div>
-    </div>
+    </section>
   );
 }

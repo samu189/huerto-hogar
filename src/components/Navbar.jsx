@@ -1,74 +1,75 @@
 import React from 'react';
-import { puedeVerPanel, nombrePanel } from '../services/permisos';
+import { Link, NavLink } from 'react-router';
+import { puedeVerPanel, nombrePanel, inicioPanel } from '../services/permisos';
 
-export default function Navbar({ vistaActual, setVistaActual, carritoCount, totalCarrito, usuario, setUsuario }) {
+const ENLACES = [
+  { ruta: '/', texto: 'Home', fin: true },
+  { ruta: '/productos', texto: 'Productos' },
+  { ruta: '/categorias', texto: 'Categorías' },
+  { ruta: '/ofertas', texto: 'Ofertas' },
+  { ruta: '/nosotros', texto: 'Nosotros' },
+  { ruta: '/blog', texto: 'Blog' },
+  { ruta: '/contacto', texto: 'Contacto' }
+];
+
+// Encabezado del sitio: <header> con la barra de navegación (<nav>) de Bootstrap, responsiva con botón hamburguesa.
+export default function Navbar({ carritoCount, totalCarrito, usuario, onSalir }) {
   return (
-    <nav className="navbar navbar-expand-lg navbar-light bg-light shadow-sm sticky-top">
-      <div className="container">
-        <button className="navbar-brand btn border-0 fw-bold text-success fs-4" onClick={() => setVistaActual('home')}>
-          🌱 HuertoHogar
-        </button>
+    <header className="sticky-top shadow-sm">
+      <nav className="navbar navbar-expand-lg navbar-light bg-light" aria-label="Navegación principal">
+        <div className="container">
+          <Link className="navbar-brand fw-bold text-success fs-4" to="/">🌱 HuertoHogar</Link>
 
-        <button className="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navContent">
-          <span className="navbar-toggler-icon"></span>
-        </button>
+          <button className="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navContent"
+            aria-controls="navContent" aria-expanded="false" aria-label="Abrir menú">
+            <span className="navbar-toggler-icon"></span>
+          </button>
 
-        <div className="collapse navbar-collapse" id="navContent">
-          <ul className="navbar-nav me-auto mb-2 mb-lg-0">
-            <li className="nav-item">
-              <button className={`nav-link btn border-0 ${vistaActual === 'home' ? 'fw-bold text-success' : ''}`} onClick={() => setVistaActual('home')}>Home</button>
-            </li>
-            <li className="nav-item">
-              <button className={`nav-link btn border-0 ${vistaActual === 'productos' ? 'fw-bold text-success' : ''}`} onClick={() => setVistaActual('productos')}>Productos</button>
-            </li>
-            <li className="nav-item">
-              <button className={`nav-link btn border-0 ${vistaActual === 'categorias' ? 'fw-bold text-success' : ''}`} onClick={() => setVistaActual('categorias')}>Categorías</button>
-            </li>
-            <li className="nav-item">
-              <button className={`nav-link btn border-0 ${vistaActual === 'ofertas' ? 'fw-bold text-success' : ''}`} onClick={() => setVistaActual('ofertas')}>Ofertas</button>
-            </li>
-            <li className="nav-item">
-              <button className={`nav-link btn border-0 ${vistaActual === 'nosotros' ? 'fw-bold text-success' : ''}`} onClick={() => setVistaActual('nosotros')}>Nosotros</button>
-            </li>
-            <li className="nav-item">
-              <button className={`nav-link btn border-0 ${vistaActual === 'blogs' ? 'fw-bold text-success' : ''}`} onClick={() => setVistaActual('blogs')}>Blog</button>
-            </li>
-            <li className="nav-item">
-              <button className={`nav-link btn border-0 ${vistaActual === 'contacto' ? 'fw-bold text-success' : ''}`} onClick={() => setVistaActual('contacto')}>Contacto</button>
-            </li>
-          </ul>
+          <div className="collapse navbar-collapse" id="navContent">
+            <ul className="navbar-nav me-auto mb-2 mb-lg-0">
+              {ENLACES.map((e) => (
+                <li className="nav-item" key={e.ruta}>
+                  <NavLink to={e.ruta} end={e.fin}
+                    className={({ isActive }) => `nav-link ${isActive ? 'fw-bold text-success active' : ''}`}>
+                    {e.texto}
+                  </NavLink>
+                </li>
+              ))}
+            </ul>
 
-          <div className="d-flex align-items-center gap-2">
-            <button className="btn btn-success d-flex align-items-center gap-2" onClick={() => setVistaActual('checkout')}>
-              <i className="bi bi-cart-fill"></i>
-              <span>Carrito ({carritoCount}) - ${totalCarrito.toLocaleString('es-CL')}</span>
-            </button>
+            <div className="d-flex flex-wrap flex-lg-nowrap align-items-center gap-2">
+              <Link className="btn btn-success btn-sm d-flex align-items-center gap-2 text-nowrap" to="/carrito" id="btnCarrito">
+                <i className="bi bi-cart-fill" aria-hidden="true"></i>
+                <span>Carrito ({carritoCount}) - ${totalCarrito.toLocaleString('es-CL')}</span>
+              </Link>
 
-            {usuario ? (
-              <div className="dropdown">
-                <button className="btn btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown">
-                  👤 {usuario.nombre}
-                </button>
-                <ul className="dropdown-menu dropdown-menu-end">
-                  {usuario.rol && <li><span className="dropdown-item-text small text-muted">Rol: {usuario.rol}</span></li>}
-                  {/* El panel solo aparece para administrador y vendedor; el cliente solo ve la tienda */}
-                  {puedeVerPanel(usuario) && (
-                    <li><button className="dropdown-item btn border-0 w-100 text-start" onClick={() => setVistaActual('admin')}>{nombrePanel(usuario)}</button></li>
-                  )}
-                  <li><button className="dropdown-item btn border-0 w-100 text-start" onClick={() => setVistaActual('mis_compras')}>Mis Compras</button></li>
-                  <li><hr className="dropdown-divider" /></li>
-                  <li><button className="dropdown-item btn border-0 w-100 text-start text-danger" onClick={() => setUsuario(null)}>Cerrar Sesión</button></li>
-                </ul>
-              </div>
-            ) : (
-              <>
-                <button className="btn btn-outline-primary" onClick={() => setVistaActual('login')}>Iniciar Sesión</button>
-                <button className="btn btn-primary" onClick={() => setVistaActual('registro')}>Crear Cuenta</button>
-              </>
-            )}
+              {usuario ? (
+                <div className="dropdown">
+                  <button className="btn btn-outline-secondary btn-sm dropdown-toggle" type="button" data-bs-toggle="dropdown"
+                    aria-expanded="false" id="menuUsuario">
+                    👤 {usuario.nombre}
+                  </button>
+                  <ul className="dropdown-menu dropdown-menu-end">
+                    <li><span className="dropdown-item-text small text-muted">Rol: {usuario.rol}</span></li>
+                    {/* El panel solo aparece para administrador y vendedor; el cliente solo ve la tienda */}
+                    {puedeVerPanel(usuario) && (
+                      <li><Link className="dropdown-item" to={inicioPanel(usuario)}>{nombrePanel(usuario)}</Link></li>
+                    )}
+                    <li><Link className="dropdown-item" to="/mis-compras">Mis Compras</Link></li>
+                    <li><hr className="dropdown-divider" /></li>
+                    <li><button className="dropdown-item text-danger" type="button" onClick={onSalir}>Cerrar Sesión</button></li>
+                  </ul>
+                </div>
+              ) : (
+                <>
+                  <Link className="btn btn-outline-primary btn-sm text-nowrap" to="/login">Iniciar Sesión</Link>
+                  <Link className="btn btn-primary btn-sm text-nowrap" to="/registro">Crear Cuenta</Link>
+                </>
+              )}
+            </div>
           </div>
         </div>
-      </div>
-    </nav>
+      </nav>
+    </header>
   );
 }
