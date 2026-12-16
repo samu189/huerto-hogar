@@ -1,0 +1,151 @@
+/*
+ * Hoja de estilos propia de HuertoHogar (se carga después de Bootstrap en src/main.jsx).
+ * Usa la misma paleta y tipografías de las páginas HTML de la EP1 (css/styles.css),
+ * así la tienda React mantiene la identidad visual de la marca:
+ *   verde huerto #2E8B57 · verde oscuro #1E5C3A · café tierra #8B4513 · fondo #F7F7F7 · texto #333333
+ */
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&family=Playfair+Display:wght@700&display=swap');
+
+:root {
+  --hh-verde: #2e8b57;
+  --hh-verde-oscuro: #1e5c3a;
+  --hh-verde-claro: #d1e7dd;
+  --hh-cafe: #8b4513;
+  --hh-fondo: #f7f7f7;
+  --hh-texto: #333333;
+  --hh-radio: 0.75rem;
+
+  /* Bootstrap toma estas variables: el color "success" pasa a ser el verde de la marca */
+  --bs-success: var(--hh-verde);
+  --bs-success-rgb: 46, 139, 87;
+  --bs-link-color: var(--hh-verde-oscuro);
+  --bs-link-color-rgb: 30, 92, 58;
+  --bs-link-hover-color: var(--hh-cafe);
+  --bs-link-hover-color-rgb: 139, 69, 19;
+  --bs-body-font-family: 'Montserrat', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --bs-body-color: var(--hh-texto);
+  --bs-body-bg: var(--hh-fondo);
+}
+
+/* ---------- Tipografía ---------- */
+h1,
+h2,
+.navbar-brand {
+  font-family: 'Playfair Display', Georgia, serif;
+}
+
+/* Títulos de sección en café tierra (solo los que no traen un color propio de Bootstrap) */
+main h2:not([class*='text-']) {
+  color: var(--hh-cafe);
+}
+
+/* ---------- Encabezado y navegación ---------- */
+header .navbar {
+  border-bottom: 3px solid var(--hh-verde);
+}
+
+header .nav-link {
+  font-weight: 600;
+  border-radius: 0.5rem;
+  transition: background-color 0.2s, color 0.2s;
+}
+
+header .nav-link:hover,
+header .nav-link.active {
+  color: var(--hh-verde-oscuro);
+  background-color: var(--hh-verde-claro);
+}
+
+/* ---------- Botones de la marca ---------- */
+.btn-success {
+  --bs-btn-bg: var(--hh-verde);
+  --bs-btn-border-color: var(--hh-verde);
+  --bs-btn-hover-bg: var(--hh-verde-oscuro);
+  --bs-btn-hover-border-color: var(--hh-verde-oscuro);
+  --bs-btn-active-bg: var(--hh-verde-oscuro);
+  --bs-btn-active-border-color: var(--hh-verde-oscuro);
+  --bs-btn-disabled-bg: var(--hh-verde);
+  --bs-btn-disabled-border-color: var(--hh-verde);
+  font-weight: 600;
+}
+
+.btn-outline-success {
+  --bs-btn-color: var(--hh-verde);
+  --bs-btn-border-color: var(--hh-verde);
+  --bs-btn-hover-bg: var(--hh-verde);
+  --bs-btn-hover-border-color: var(--hh-verde);
+  --bs-btn-active-bg: var(--hh-verde-oscuro);
+}
+
+/* Los botones "primary" (Crear cuenta, Ver detalle) usan el verde oscuro en vez del azul de Bootstrap */
+.btn-primary {
+  --bs-btn-bg: var(--hh-verde-oscuro);
+  --bs-btn-border-color: var(--hh-verde-oscuro);
+  --bs-btn-hover-bg: var(--hh-cafe);
+  --bs-btn-hover-border-color: var(--hh-cafe);
+  --bs-btn-active-bg: var(--hh-cafe);
+  --bs-btn-active-border-color: var(--hh-cafe);
+}
+
+.btn-outline-primary {
+  --bs-btn-color: var(--hh-verde-oscuro);
+  --bs-btn-border-color: var(--hh-verde-oscuro);
+  --bs-btn-hover-bg: var(--hh-verde-oscuro);
+  --bs-btn-hover-border-color: var(--hh-verde-oscuro);
+  --bs-btn-active-bg: var(--hh-verde-oscuro);
+  --bs-btn-active-border-color: var(--hh-verde-oscuro);
+}
+
+/* ---------- Tarjetas de producto ---------- */
+.card {
+  border-radius: var(--hh-radio);
+  border-color: #e3e3e3;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 0.5rem 1rem rgba(46, 139, 87, 0.15);
+}
+
+.card-img-top {
+  border-top-left-radius: var(--hh-radio);
+  border-top-right-radius: var(--hh-radio);
+  object-fit: cover;
+}
+
+/* ---------- Formularios ---------- */
+.form-control:focus,
+.form-select:focus {
+  border-color: var(--hh-verde);
+  box-shadow: 0 0 0 0.2rem rgba(46, 139, 87, 0.25);
+}
+
+/* ---------- Video embebido (Nosotros y Blog) ---------- */
+iframe {
+  border-radius: var(--hh-radio);
+}
+
+/* ---------- Pie de página ---------- */
+footer {
+  border-top: 4px solid var(--hh-verde);
+}
+
+footer a {
+  color: var(--hh-verde-claro);
+}
+
+/* ---------- Ajustes para celular ---------- */
+@media (max-width: 576px) {
+  .card:hover {
+    transform: none;
+  }
+}
+
+/* Respeta a quien pide menos animaciones en su sistema */
+@media (prefers-reduced-motion: reduce) {
+  .card,
+  header .nav-link {
+    transition: none;
+  }
+}
